@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the legacy Tier 3 exception and hard transition boundary."""
 from dataclasses import asdict, replace
+from fractions import Fraction
 import json
 from pathlib import Path
 import sys
@@ -14,16 +15,57 @@ import racewar_phase3_history as history  # noqa: E402
 class HistoricalPhase3(unittest.TestCase):
     def test_three_disjoint_windows_and_no_per_side_minimum(self):
         end = 10 * history.job.DAY
-        with patch.object(history, "population_side", side_effect=[1, 1, 1]) as read:
+        with patch.object(history, "population_hours",
+                          return_value=(Fraction(0), Fraction(100))) as read:
             self.assertEqual(history.bootstrap_history(end, 0), history.HistoricalAssistance(3))
         self.assertEqual([args.args[0] for args in read.call_args_list],
                          [end - 2 * history.job.DAY, end - history.job.DAY, end])
-        for sides in ([1, 1, None], [1, 1, -1], [1, 1, 0]):
-            with patch.object(history, "population_side", side_effect=sides):
-                self.assertIsNone(history.bootstrap_history(end, 0))
-        with patch.object(history, "population_side") as read:
+        with patch.object(history, "population_hours", return_value=None):
+            self.assertIsNone(history.bootstrap_history(end, 0))
+        with patch.object(history, "population_hours") as read:
             self.assertIsNone(history.bootstrap_history(end, end - history.TRANSITION_SECONDS + 1))
             read.assert_not_called()
+
+    def test_weighted_bootstrap_share_and_daily_boundaries(self):
+        end = 10 * history.job.DAY
+        cases = [
+            ("production replay", [(69, 106), (41, 100), (44, 82)], 3),
+            ("Evil disadvantaged", [(106, 69), (100, 41), (82, 44)], -3),
+            ("inclusive older daily 40 percent", [(40, 60), (29, 71), (30, 70)], 3),
+            ("older daily window at 35 percent", [(29, 71), (35, 65), (30, 70)], 3),
+            ("combined share exactly 35 percent", [(40, 60), (34, 66), (31, 69)], None),
+            ("weight by account-hours", [(390, 610), (1, 99), (30, 70)], None),
+            ("only one day below 35 percent", [(35, 65), (39, 61), (20, 80)], None),
+            ("daily share above 40 percent", [(41, 59), (10, 90), (20, 80)], None),
+            ("missing middle window", [(10, 90), None, (20, 80)], None),
+        ]
+        for name, windows, tier in cases:
+            with self.subTest(name=name):
+                hours = [tuple(map(Fraction, window)) if window else None for window in windows]
+                with patch.object(history, "population_hours", side_effect=hours):
+                    result = history.bootstrap_history(end, 0)
+                self.assertEqual(result, history.HistoricalAssistance(tier) if tier else None)
+
+    def test_bootstrap_accepts_any_order_and_preserves_continuation_gate(self):
+        end = 10 * history.job.DAY
+        now = end + history.job.LAG
+        ordinary = {"good_score": None, "controller": {"state": {"available": False}}}
+        for side in (1, -1):
+            for latest_share in (34, 35, 40):
+                with self.subTest(side=side, latest_share=latest_share):
+                    shares = (29, 30, latest_share)
+                    windows = [(Fraction(s), Fraction(100 - s)) for s in shares]
+                    if side == -1:
+                        windows = [pair[::-1] for pair in windows]
+                    with patch.object(history, "population_hours", side_effect=windows):
+                        grant = history.bootstrap_history(end, 0)
+                    self.assertEqual(grant, history.HistoricalAssistance(3 * side))
+                    grant = replace(grant, activated_at=now, expires_at=now + history.TRANSITION_SECONDS)
+                    with patch.object(history, "population_hours", return_value=windows[-1]):
+                        result = history.revalidate_history(grant, ordinary, end + history.job.HOUR,
+                                                            now + history.job.HOUR)
+                    expected = replace(grant, eligible=False, retired=True) if latest_share >= 35 else grant
+                    self.assertEqual(result, expected)
 
     def test_population_boundary_and_invalid_evidence(self):
         with patch.object(history.job, "domain_health", return_value={"population": "verified"}), \
