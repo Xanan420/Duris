@@ -4,10 +4,66 @@
 &+R                   PWIPE HAPPENED &+YOCT 28TH 1800 UTC!&n
 &+G                     A NEW SEASON OF BLOOD BEGINS&n
 &+W======================================================================&n
-&+WUpdated: December 10, 2026&n
+&+WUpdated: December 17, 2026&n
 
-Welcome back! Player fights now go on the record, deaths or not.
+Welcome back! Charmed pets now stay asleep when you tell them to.
 Newest first. The full archive is on the website.
+
+&+R12/17/26&n &+L-&n &+YPets that sleep, blades that burn&n
+&+W----------------------------------------------------------------------&n
+
+&+CCharmed pets&n
+&+Y-&n A charmed pet ordered to sleep now stays asleep until it is attacked,
+  falls or is ordered to wake. Nearby fighting no longer wakes it.
+&+Y-&n Charmed pets no longer chase or strike back on their own after ranged
+  spells and thrown weapons, or head off to where they came from. They
+  still fight when attacked or ordered.
+&+Y-&n Anyone who falls asleep standing up now wakes up standing.
+
+&+CReavers&n
+&+Y-&n With Ilienze's flaming sword active, &+C'(flaming)'&n now marks exactly
+  the weapons that burn: wielded swords, flails and whips. Axes do not
+  burn and no longer show it.
+&+Y-&n Ilienze's flaming sword now accepts a suitable weapon in any wield
+  slot. Held items no longer count for it or Cegilune's searing blade.
+
+&+CHelp&n
+&+Y-&n New topics: &+C'help shadow door'&n (the Revenant innate) and
+  &+C'help bar quest'&n (who earns the epics and the daily limit).
+&+Y-&n More searches find their topics: &+C'help boat costs'&n,
+  &+C'help buy cargo'&n, &+C'help guardian skills'&n, &+C'help battlelust'&n,
+  &+C'help equipment chest'&n and &+C'help ironhold'&n.
+
+&+R12/13/26&n &+L-&n &+YAdaptive Faction Balance and bartender quests&n
+&+W----------------------------------------------------------------------&n
+
+&+CBartender quests&n
+&+Y-&n Account-linked mortal characters of any class now earn &+Y25 epics&n
+  per bartender quest. Be level 30 or higher both when accepting and
+  when completing the quest.
+&+Y-&n The epics go to the character who completes the quest. The daily
+  limit is shared: the first &+Y8&n qualifying completions per account each
+  UTC day pay epics. Further quests still pay their ordinary rewards.
+
+&+CAdaptive Faction Balance&n
+&+Y-&n Use &+C'racewar'&n to see which faction, if any, is receiving help.
+  Once active, assistance can help with eligible fights against natural
+  NPCs on land and aboard ships, and with eligible epic stone rewards.
+&+Y-&n An assisted faction earns &+Y30, 35, 40 or 50 epics&n per qualifying
+  bartender quest at tiers 1 to 4. Either faction gets 25 at baseline.
+&+Y-&n Assistance requires current evidence. PvP damage and direct XP
+  rates stay the same. Cargo and repair need separate eligibility.
+
+&+R12/12/26&n &+L-&n &+YNew help for phantoms and sailors&n
+&+W----------------------------------------------------------------------&n
+
+&+CHelp&n
+&+Y-&n New topics: &+C'help phantasmal form'&n (the Phantom innate's duration,
+  rest and elemental weakness) and &+C'help way of the dragon'&n (both
+  halves of Evasion).
+&+Y-&n Common searches now find their topics: &+C'help tracking'&n,
+  &+C'help mind flayer'&n, &+C'help caravel'&n (and the other hull names),
+  &+C'help violator skills'&n and &+C'help stormcaller fury'&n.
 
 &+R12/10/26&n &+L-&n &+YEvery skirmish on the record&n
 &+W----------------------------------------------------------------------&n

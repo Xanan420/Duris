@@ -20685,8 +20685,16 @@ See also: HOME, SOCIETY
 WORLD
 ===========================================================================
 Syntax:  world <stats | zones>
+         world racewar [override <-4..4|clear>]
 
 This command gives you complete, up-to-date statistics on the MUD.
+
+'world racewar' shows the racewar comparison, whether faction assistance
+is enabled, its live tier and side, and each assistance switch. Greater
+Gods (level 60+) can pin the tier with 'world racewar override <tier>':
+positive values assist Good, negative values assist Evil, 0 turns it off.
+The override lasts until 'world racewar override clear' or the season
+resets, and keeps cargo and repair discounts off.
 ===========================================================================
 
 #
@@ -30089,3 +30097,91 @@ Type 'mixpoison list' to see the poisons you can mix. Read 'help mixpoison'.
 Inquisitor Skills
 Inquisitor is an Avenger specialization. Read 'help inquisitor' and
 'help avenger skills'.
+#
+Phantasmal Form
+Syntax: innate phantasmal form
+A Phantom innate from level 20. You turn invisible and pass through closed
+doors for about 4 minutes. While the form lasts, fire, cold, lightning,
+gas, acid and earth spells deal 50% more damage to you, unless you wear the
+platemail of awe. Use it again to end the form early. It rests for 12
+minutes from use and costs one combat round. 'innate info phantasmal form'
+shows the current values. Read 'help phantom' and 'help innate'.
+#
+Tracking
+Tracking follows a quarry's trail with the track skill. Read 'help track'
+and 'help improved track'.
+#
+Mind Flayer
+Mind flayers are the Illithid race; MindFlayer is also a psionic class.
+Read 'help illithid' and 'help mindflayer'.
+#
+Stormcaller Fury
+Read 'help stormcallers fury' for the reaver spell.
+#
+Violator Skills
+Violator is an Anti-Paladin specialization. Read 'help violator' and
+'help anti-paladin skills'.
+#
+Caravel Clipper Ketch Carrack Galleon Ship Hull List
+Read 'help ship sizes' for each hull's cost, minimum level and cargo space.
+#
+Way of the Dragon Way of the Snake
+These are the two halves of the Evasion innate: the dragon can avoid spell
+damage, and the snake can avoid an area spell entirely. 'innate info evasion'
+shows your chances. Read 'help evasion'.
+#
+Shadow Door
+Syntax: innate shadow door <character>
+A Revenant innate from level 25. It casts Dimension Door at your level and
+takes you to a character you can see, anywhere in the world. You cannot use
+it while fighting or soon after player combat. 'innate info shadow door'
+shows how often you can use it. Read 'help dimension door' and
+'help innate'.
+#
+Bar Quest Bar Quest Epics Bartender Epics
+A bar quest is a world quest bought with 'ask bartender quest'. Besides its
+normal rewards it pays epics when you are level 30 or higher both when you
+accept it and when you complete it: 25 epics, or 30, 35, 40 or 50 when your
+faction is being helped at tiers 1 to 4. 'racewar' shows which faction, if
+any, is receiving help.
+The epics go to the character who completes the quest. The daily limit is
+shared: the first 8 paid completions on your account each UTC day count,
+whichever characters make them. Read 'help quest' and 'help bartender'.
+#
+Guardian Skills
+Guardian is a Warrior specialization. Read 'help guardian' and
+'help warrior skills'.
+#
+Battlelust
+Battle Lust is a paladin aura. Read 'help aura of battle lust' and
+'help paladin auras'.
+#
+Boat Size Boat Costs
+Read 'help ship sizes' for each hull's cost, minimum level and cargo space.
+#
+Buy Cargo Sell Cargo
+Dock at a major port and use 'list cargo', 'buy cargo <amount>' and
+'sell cargo'. Read 'help ship_cargo'.
+#
+Equipment Chest
+Private locker chests use the 'eq chest' commands. Read 'help eq chest'.
+#
+Tog Anon Toggle Anon
+Use 'toggle anonymous' to hide your level and class. Read
+'help toggle_anonymous'.
+#
+Testcolour Colortest Colourtest
+The command is 'testcolor <text>'. Read 'help testcolor' and 'help ansi'.
+#
+Skill Bard Spells Bard
+Read 'help bard skills' and 'help bard songs'.
+#
+Spells Cleric Skills Cleric
+Read 'help cleric spells' and 'help cleric skills'.
+#
+Skills Mindflayer
+Read 'help mindflayer skills' and 'help mindflayer'.
+#
+Ironhold Grudge Ferry
+The Ironhold Grudge is a passenger ferry between Deramuth Port and
+Venan'Trut. A ticket costs 10 platinum. Read 'help ferry' for boarding.

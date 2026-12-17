@@ -19030,7 +19030,7 @@ Spell Pulse  : average
 #0
 
 Order
-Order - Last Edited: 2007-04-19 19:17:13 by Unknown
+Order - Last Edited: 2026-12-17
 ===================================================
 Syntax:         order <petname> <command>
                 order followers <command>
@@ -19039,6 +19039,9 @@ ability to charm mobs must "order" the "pet" to do what the player wants.
 Example:        order wolf kill duck
 To order multiple followers use the command "order followers"
 Example:        order followers kill duck
+A charmed pet ordered to sleep stays asleep until it is attacked, falls or
+is ordered to wake. Charmed pets do not chase or strike back at ranged
+attackers on their own; order them to attack.
 The second type of "order" command is used by players that have purchased
 a ship. For more information on how the "order" command applies to ships,
 see "help ships."
