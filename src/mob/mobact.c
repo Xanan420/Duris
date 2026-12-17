@@ -7628,7 +7628,7 @@ void event_mob_mundane(P_char ch, P_char /*victim*/, P_obj /*object*/, void * /*
 	if ((GET_STAT(ch) == STAT_SLEEPING) && !ALONE(ch) &&
 	    /*(ch->in_room != NOWHERE) && - included in ALONE macro -Odorf */
 	    !IS_ROOM(ch->in_room, ROOM_SILENT) && !IS_AFFECTED(ch, AFF_SLEEP) &&
-	    !IS_AFFECTED(ch, AFF_KNOCKED_OUT))
+	    !IS_AFFECTED(ch, AFF_KNOCKED_OUT) && !(GET_MASTER(ch) && IS_AFFECTED(ch, AFF_CHARM)))
 	{ // 1.3%
 		LOOP_THRU_PEOPLE(tmp_ch, ch)
 		{ // 5.4%
@@ -8759,7 +8759,7 @@ bool TryToGetHome(P_char ch)
 	if (!IS_SET(ch->specials.act, ACT_SENTINEL))
 		return FALSE;
 
-	if (IS_SET(ch->specials.act, ACT_SENTINEL) && ch->following)
+	if (ch->following || GET_MASTER(ch))
 		return FALSE;
 
 	if (IS_SET(ch->specials.act2, ACT2_NO_LURE))
@@ -8783,6 +8783,7 @@ bool TryToGetHome(P_char ch)
 		}
 	}
 	data.hunt_type = HUNT_ROOM;
+	data.returning_home = true;
 	data.target_room = rr_birth;
 	data.huntFlags = BFS_BREAK_WALLS | BFS_AVOID_NOMOB;
 	if (npc_has_spell_slot(ch, SPELL_DISPEL_MAGIC))
@@ -9228,6 +9229,9 @@ void mobact_memoryHandle(P_char mob)
 	P_char vict;
 	Memory *mem;
 
+	if (GET_MASTER(mob) && IS_AFFECTED(mob, AFF_CHARM))
+		return;
+
 	if (CHAR_IN_SAFE_ROOM(mob))
 		return;
 
@@ -9330,6 +9334,9 @@ bool InitNewMobHunt(P_char ch)
 		return false;
 	}
 	if (IS_PC(ch))
+		return FALSE;
+
+	if (GET_MASTER(ch) && IS_AFFECTED(ch, AFF_CHARM))
 		return FALSE;
 
 	if ((af = get_spell_from_char(ch, SKILL_TAUNT)) != NULL)
@@ -9472,8 +9479,15 @@ void event_mob_hunt(P_char ch, [[maybe_unused]] P_char victim, P_obj /*obj*/, vo
 	if (IS_PC(ch))
 		return;
 
+	/* A charmed follower does not hunt; the hunt is dropped, not rescheduled. */
+	if (GET_MASTER(ch) && IS_AFFECTED(ch, AFF_CHARM))
+		return;
+
 	data = (hunt_data *)d;
 	if (!data)
+		return;
+
+	if (data->returning_home && GET_MASTER(ch))
 		return;
 
 	cur_room = ch->in_room;
@@ -10160,6 +10174,10 @@ void MobRetaliateRange(P_char ch, P_char vict)
 		return;
 
 	if (IS_PC(ch))
+		return;
+
+	/* A charmed follower acts only on orders; it never retaliates or hunts by itself. */
+	if (GET_MASTER(ch) && IS_AFFECTED(ch, AFF_CHARM))
 		return;
 
 	if (GET_STAT(vict) == STAT_DEAD)
