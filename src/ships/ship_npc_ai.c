@@ -699,7 +699,7 @@ bool NPCShipAI::find_new_target()
 	{
 		for (i = 0; i < contacts_count; i++)
 		{
-			if (is_valid_target(contacts[i].ship) && !has_eq_diplomat(contacts[i].ship))
+			if (is_valid_target(contacts[i].ship))
 				goto found;
 		}
 	}
@@ -751,6 +751,8 @@ bool NPCShipAI::is_valid_target(P_ship tar)
 		return false;
 	if (tar == ship->target)
 		return true;
+	if (has_eq_diplomat(tar))
+		return false;
 
 	// if (ship == zone_ship) // Zone ship attacks everything
 	//     return true;

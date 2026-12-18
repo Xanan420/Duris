@@ -28,6 +28,8 @@ FUNCTIONS = "\n\n".join(
             "void setcontact(int i, P_ship target, P_ship ship, int x, int y)",
             "static bool ship_contact_coords(P_ship ship, P_ship target, int &x, int &y)",
             "bool ship_target_in_contact(P_ship ship)", "int getcontacts(P_ship ship, bool limit_range)",
+            "bool is_diplomat_slot(const ShipData *ship, int slot)",
+            "int eq_diplomat_slot(const ShipData *ship)", "bool has_eq_diplomat(const ShipData *ship)",
         )),
         ("map.c", ("bool calculate_map_coords(int room1, int room2, int &x, int &y)",
                    "unsigned int calculate_relative_room(")),
@@ -159,7 +161,6 @@ int dice(int, int) { abort(); }
 int try_ram_ship(P_ship, P_ship, float) { abort(); }
 void land_ship(P_ship) { abort(); }
 void autopilot_activity(P_ship) { abort(); }
-bool has_eq_diplomat(const ShipData *) { return false; }
 int get_property(const char *, int fallback) { return fallback; }
 P_ship try_load_pirate_ship(P_ship) { abort(); }
 void send_to_room_f(int, const char *, ...) { assert(sailing); }
@@ -276,6 +277,37 @@ static void check_group() {
     }
     reset();
     puts("PASS distinct pirate/hunter spawn assignments: scouts 0/1/2, idle 0/1, both maneuvers, 305 ticks, permuted victims/frags");
+}
+
+static void check_pirate_diplomat() {
+    reset();
+    contact_bonus = 0;
+    world[2].number = 600100;
+    world[3].number = 600101;
+    P_ship victim = make_ship(GOODIESHIP, 2);
+    P_ship pirate = spawn(victim, NPC_AI_PIRATE, 0, 0);
+    victim->slot[0].type = SLOT_EQUIPMENT;
+    victim->slot[0].index = E_DIPLOMAT;
+    ship_activity();
+    assert(pirate->target == victim && pirate->npc_ai->is_valid_target(victim));
+    assert(basic_calls == 1);
+
+    REMOVE_BIT(victim->flags, LOADED);
+    ship_activity();
+    assert(!pirate->target && pirate->npc_ai->mode == NPC_AI_CRUISING);
+
+    P_ship contact = make_ship(EVILSHIP, 3);
+    contact->slot[0].type = SLOT_EQUIPMENT;
+    contact->slot[0].index = E_DIPLOMAT;
+    ship_activity();
+    assert(!pirate->target && pirate->npc_ai->mode == NPC_AI_CRUISING);
+    assert(!pirate->npc_ai->is_valid_target(contact));
+
+    contact->slot[0].type = SLOT_EMPTY;
+    ship_activity();
+    assert(pirate->target == contact && pirate->npc_ai->mode == NPC_AI_ENGAGING);
+    reset();
+    puts("PASS pirate keeps its current target, skips a diplomat after target loss and acquires an unprotected ship");
 }
 
 static void check_escort() {
@@ -421,6 +453,7 @@ static void check_sailing() {
 int main(int argc, char **argv) {
     assert(argc == 2);
     if (!strcmp(argv[1], "group")) check_group();
+    else if (!strcmp(argv[1], "pirate-diplomat")) check_pirate_diplomat();
     else if (!strcmp(argv[1], "escort")) check_escort();
     else if (!strcmp(argv[1], "unavailable")) check_unavailable();
     else if (!strcmp(argv[1], "unload-visibility")) check_unload_visibility();
@@ -444,7 +477,7 @@ with tempfile.TemporaryDirectory(prefix="npc-ship-targeting-", dir=build_root) a
              str(path / "test.cpp"), str(HARNESS_STUBS), "-o", str(binary)],
             cwd=ROOT, check=True,
         )
-        for case in ("group", "escort", "unavailable", "unload-visibility", "sailing"):
+        for case in ("group", "pirate-diplomat", "escort", "unavailable", "unload-visibility", "sailing"):
             print(f"{backend}: {case}", flush=True)
             result = subprocess.run([str(binary), case], timeout=30)
             if result.returncode:
