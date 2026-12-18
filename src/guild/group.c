@@ -1090,10 +1090,16 @@ void update_group_vitals(P_char ch, bool force_prompt)
 		const bool msp = d->term_type == TERM_MSP && !d->msp_group_manual &&
 				 ch->in_room == gl->ch->in_room;
 		const bool gmcp = GMCP_ENABLED(gl->ch);
-		if (gmcp && group_member_vitals_visible(gl->ch, ch))
-			d->last_group_update = msp ? GROUP_UPDATE_ALL : GROUP_UPDATE_GMCP_ONLY;
-		else if (msp && !d->last_group_update)
-			d->last_group_update = gmcp ? GROUP_UPDATE_MSP_ONLY : GROUP_UPDATE_ALL;
+		const bool visible = gmcp && group_member_vitals_visible(gl->ch, ch);
+		if (!msp && !visible)
+			continue;
+
+		// Keep both requests if different protocols need a refresh this pulse.
+		const auto want = !msp		   ? GROUP_UPDATE_GMCP_ONLY :
+				  gmcp && !visible ? GROUP_UPDATE_MSP_ONLY :
+						     GROUP_UPDATE_ALL;
+		const int pending = d->last_group_update;
+		d->last_group_update = !pending || pending == want ? want : GROUP_UPDATE_ALL;
 	}
 }
 

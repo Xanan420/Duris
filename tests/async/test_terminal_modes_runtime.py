@@ -234,13 +234,7 @@ void check_group_vitals_visibility() {
     group_list tail{&member, nullptr}, head{&viewer, &tail};
     viewer.group = member.group = &head;
 
-    auto check = [&](bool visible) {
-        output.clear();
-        show_group_member(&viewer, &member, false);
-        assert((output.find("37/81") != std::string::npos) == visible);
-        assert((output.find("23/62") != std::string::npos) == visible);
-        group_status.clear();
-        gmcp_send_group_status(&viewer);
+    auto check_packet = [&](bool visible) {
         auto *root = cJSON_Parse(group_status.c_str());
         auto *members = cJSON_GetObjectItem(root, "members");
         assert(cJSON_GetArraySize(members) == 2);
@@ -255,6 +249,15 @@ void check_group_vitals_visibility() {
             assert(visible ? cJSON_IsNumber(field) && field->valueint == value : cJSON_IsNull(field));
         }
         cJSON_Delete(root);
+    };
+    auto check = [&](bool visible) {
+        output.clear();
+        show_group_member(&viewer, &member, false);
+        assert((output.find("37/81") != std::string::npos) == visible);
+        assert((output.find("23/62") != std::string::npos) == visible);
+        group_status.clear();
+        gmcp_send_group_status(&viewer);
+        check_packet(visible);
         group_updates = 0;
         update_group_vitals(&member);
         assert(bool(d.last_group_update) == visible);
@@ -262,6 +265,17 @@ void check_group_vitals_visibility() {
         assert(group_updates == int(visible));
     };
     check(true);
+    // Room placement alone must clear and restore all four values on the next pulse.
+    for (int room : {0, 1}) {
+        group_status.clear();
+        group_updates = 0;
+        member.in_room = room;
+        update_groupies(&member);
+        pending_group_update(&viewer);
+        assert(group_updates == 1 && !d.last_group_update);
+        check_packet(room == viewer.in_room);
+    }
+    puts("PASS: Group.Status clears and restores vitals on departure and return");
     member.in_room = 0;
     check(false);
     member.player.racewar = RACEWAR_EVIL;
@@ -278,6 +292,48 @@ void check_group_vitals_visibility() {
     update_group_vitals(&member);
     pending_group_update(&viewer);
     assert(group_updates == 1);
+    // Two members change before dispatch. In manual mode the visible ally
+    // requests only GMCP. The hidden opponent requests only automatic MSP.
+    char_data ally{};
+    pc_only_data ally_pc{};
+    ally.only.pc = &ally_pc;
+    ally.player.name = ally.player.short_descr = (char *)"Ally";
+    ally.player.racewar = viewer.player.racewar;
+    ally.in_room = viewer.in_room;
+    ally.points.hit = ally.points.max_hit = 100;
+    group_list third{&ally, nullptr};
+    tail.next = &third;
+    ally.group = &head;
+    auto change = [&](P_char changed, bool manual) {
+        d.msp_group_manual = manual;
+        changed->points.hit -= 10;
+        update_group_vitals(changed);
+    };
+    auto dispatch_both = [&]() {
+        assert(d.last_group_update == GROUP_UPDATE_ALL);
+        d.msp_group_manual = false;
+        output.clear();
+        group_updates = 0;
+        pending_group_update(&viewer);
+        assert(!d.last_group_update && group_updates == 1);
+        assert(output.find("<group>") != std::string::npos);
+    };
+    change(&member, false);
+    assert(d.last_group_update == GROUP_UPDATE_MSP_ONLY);
+    change(&ally, true);
+    dispatch_both();
+    change(&ally, true);
+    assert(d.last_group_update == GROUP_UPDATE_GMCP_ONLY);
+    change(&member, false);
+    dispatch_both();
+    // Also cover a dual-protocol viewer staying in automatic mode throughout.
+    change(&member, false);
+    assert(d.last_group_update == GROUP_UPDATE_MSP_ONLY);
+    change(&ally, false);
+    dispatch_both();
+    member.points.hit = 37;
+    tail.next = nullptr;
+    puts("PASS: both pending orders preserve MSP and GMCP for two members in one pulse");
     delete d.msp_group_output;
     d.msp_group_output = nullptr;
     d.term_type = TERM_ANSI;
@@ -641,6 +697,8 @@ int main()
 
 
 def main():
+    placement = extract_function("handler.c", "bool char_to_room(P_char ch, int room, int dir, bool")
+    assert placement.index("ch->in_room = room;") < placement.index("\n\tupdate_groupies(ch);")
     entry = extract_function("nanny.c", "void enter_game(")
     reset_start = entry.index("\tdelete d->msp_group_output;")
     reset_end = entry.index("\n\tP_desc i;", reset_start)
